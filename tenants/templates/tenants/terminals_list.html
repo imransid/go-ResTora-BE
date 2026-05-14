@@ -1,0 +1,51 @@
+{% extends "admin/base_site.html" %}
+{% block title %}Terminals{% endblock %}
+{% block content %}
+<h1>Terminals</h1>
+<p><a href="{% url 'tenants:issue_token' %}" class="addlink">Issue a new token</a></p>
+
+{% if messages %}
+  {% for m in messages %}<p style="background: #d4edda; padding: 10px;">{{ m }}</p>{% endfor %}
+{% endif %}
+
+<table style="width: 100%; max-width: 1100px;">
+  <thead>
+    <tr>
+      <th>Company</th><th>Restaurant</th><th>Terminal</th>
+      <th>Status</th><th>Last seen</th><th>Action</th>
+    </tr>
+  </thead>
+  <tbody>
+    {% for t in terminals %}
+    <tr>
+      <td>{{ t.restaurant.company.name }}</td>
+      <td>{{ t.restaurant.name }}</td>
+      <td>{{ t.name }}</td>
+      <td>
+        {% if t.is_locked %}
+          <span style="color: #b91c1c; font-weight: bold;">🔒 LOCKED</span>
+          {% if t.locked_reason %}<br><small>{{ t.locked_reason }}</small>{% endif %}
+        {% elif not t.is_active %}
+          <span style="color: #6b7280;">Inactive</span>
+        {% else %}
+          <span style="color: #047857;">● Active</span>
+        {% endif %}
+      </td>
+      <td>{{ t.last_seen_at|default:"—" }}</td>
+      <td>
+        {% if t.is_locked %}
+          <form method="post" action="{% url 'tenants:unlock_terminal' t.id %}" style="display: inline;">
+            {% csrf_token %}
+            <button type="submit" class="default">Unlock</button>
+          </form>
+        {% else %}
+          <a href="{% url 'tenants:lock_terminal' t.id %}" style="color: #b91c1c;">Lock (wipe)</a>
+        {% endif %}
+      </td>
+    </tr>
+    {% empty %}
+    <tr><td colspan="6">No terminals yet. <a href="{% url 'tenants:issue_token' %}">Issue one →</a></td></tr>
+    {% endfor %}
+  </tbody>
+</table>
+{% endblock %}

@@ -1,0 +1,32 @@
+{% extends "admin/base_site.html" %}
+{% block title %}Confirm lock{% endblock %}
+{% block content %}
+<h1>Lock terminal — are you sure?</h1>
+
+<div style="background: #fee2e2; border: 1px solid #fca5a5; padding: 16px; max-width: 700px;">
+  <p><strong>This is destructive.</strong> The next time this POS terminal tries to sync (or boots), it will:</p>
+  <ul>
+    <li>Refuse to operate (login screen shows LOCKED)</li>
+    <li>Wipe its local SQLite database</li>
+    <li>Any orders queued but not yet synced will be lost</li>
+  </ul>
+</div>
+
+<dl style="max-width: 700px; margin-top: 20px;">
+  <dt>Company</dt><dd>{{ t.restaurant.company.name }}</dd>
+  <dt>Restaurant</dt><dd>{{ t.restaurant.name }}</dd>
+  <dt>Terminal</dt><dd>{{ t.name }}</dd>
+</dl>
+
+<form method="post" style="max-width: 700px;">
+  {% csrf_token %}
+  <div class="form-row">
+    <label>Reason (shown to whoever finds the locked terminal):</label>
+    <input type="text" name="reason" maxlength="200" placeholder="e.g. Subscription expired" style="width: 100%;">
+  </div>
+  <div class="submit-row">
+    <input type="submit" value="Yes, lock this terminal" class="default" style="background: #b91c1c;">
+    <a href="{% url 'tenants:terminals_list' %}">Cancel</a>
+  </div>
+</form>
+{% endblock %}

@@ -1,0 +1,32 @@
+{% extends "admin/base_site.html" %}
+{% block title %}Token issued{% endblock %}
+{% block content %}
+<h1>✓ Token issued</h1>
+
+<div style="background: #fff3cd; border: 1px solid #ffc107; padding: 16px; max-width: 760px;">
+  <p><strong>Copy this token NOW.</strong> You will not see it again — only the hash is stored.</p>
+</div>
+
+<dl style="max-width: 760px;">
+  <dt>Company</dt><dd>{{ d.company }}</dd>
+  <dt>Restaurant</dt><dd>{{ d.restaurant }}</dd>
+  <dt>Terminal</dt><dd>{{ d.terminal_name }}</dd>
+  <dt>Terminal ID</dt><dd><code>{{ d.terminal_id }}</code></dd>
+</dl>
+
+<h2>API token</h2>
+<div style="max-width: 760px;">
+  <input id="tok" type="text" readonly value="{{ d.plaintext }}"
+    style="width: 100%; font-family: monospace; font-size: 14px; padding: 12px;">
+  <button type="button" onclick="navigator.clipboard.writeText(document.getElementById('tok').value).then(()=>{this.textContent='Copied ✓'})" class="default" style="margin-top: 12px;">Copy to clipboard</button>
+</div>
+
+<p style="margin-top: 30px;">
+  <a href="{% url 'tenants:issue_token' %}">← Issue another</a> ·
+  <a href="{% url 'tenants:terminals_list' %}">View all terminals</a>
+</p>
+
+<p style="margin-top: 20px; color: #666;">
+  Paste this token into the POS desktop app: <strong>Settings → Sync → API key</strong>.
+</p>
+{% endblock %}

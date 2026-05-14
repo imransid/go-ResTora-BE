@@ -172,6 +172,25 @@ class SyncBatchView(APIView):
             )
 
         terminal = request.user  # set by TerminalTokenAuthentication
+
+        # Lock check. If the admin has locked this terminal, refuse the
+        # batch with a 403 carrying `locked: true` in the body. The POS
+        # treats that exact response as the kill signal: write a lock
+        # file, wipe local SQLite, relaunch into the LOCKED screen.
+        # Note: find_by_token already filters out is_locked=True at the
+        # auth layer, so a locked terminal usually 401s before reaching
+        # here. This is a belt-and-suspenders check for the narrow window
+        # where the lock flag flips between auth and view-body execution.
+        if terminal.is_locked:
+            return Response(
+                {
+                    "locked": True,
+                    "reason": terminal.locked_reason or "Locked by admin",
+                    "lockedAt": terminal.locked_at.isoformat() if terminal.locked_at else "",
+                },
+                status=http_status.HTTP_403_FORBIDDEN,
+            )
+
         items = batch.validated_data["items"]
 
         synced_ids = []

@@ -1,0 +1,57 @@
+{% extends "admin/base_site.html" %}
+{% block title %}Issue API token{% endblock %}
+{% block content %}
+<h1>Issue a new POS API token</h1>
+<p>Pick (or create) the company and restaurant, name the terminal, and submit. The token is shown <strong>once</strong> — copy it immediately.</p>
+
+{% if messages %}
+  {% for m in messages %}<p class="errornote">{{ m }}</p>{% endfor %}
+{% endif %}
+
+<form method="post" style="max-width: 560px; margin-top: 20px;">
+  {% csrf_token %}
+
+  <fieldset class="module aligned">
+    <h2>Company</h2>
+    <div class="form-row">
+      <label>Existing company:</label>
+      <select name="company_id">
+        <option value="">— or create new below —</option>
+        {% for c in companies %}<option value="{{ c.pk }}">{{ c.name }}</option>{% endfor %}
+      </select>
+    </div>
+    <div class="form-row">
+      <label>… or new company name:</label>
+      <input type="text" name="new_company_name" placeholder="e.g. KFC Corporation">
+    </div>
+  </fieldset>
+
+  <fieldset class="module aligned">
+    <h2>Restaurant</h2>
+    <div class="form-row">
+      <label>Existing restaurant:</label>
+      <select name="restaurant_id">
+        <option value="">— or create new below —</option>
+        {% for r in restaurants %}<option value="{{ r.pk }}">{{ r.company.name }} · {{ r.name }}</option>{% endfor %}
+      </select>
+    </div>
+    <div class="form-row">
+      <label>… or new restaurant name:</label>
+      <input type="text" name="new_restaurant_name" placeholder="e.g. Marina branch">
+    </div>
+  </fieldset>
+
+  <fieldset class="module aligned">
+    <h2>Terminal</h2>
+    <div class="form-row">
+      <label>Terminal name (required):</label>
+      <input type="text" name="terminal_name" required placeholder="e.g. Front counter">
+    </div>
+  </fieldset>
+
+  <div class="submit-row">
+    <input type="submit" value="Issue token" class="default">
+    <a href="{% url 'tenants:terminals_list' %}">← Back to terminals list</a>
+  </div>
+</form>
+{% endblock %}

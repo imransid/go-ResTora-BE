@@ -98,6 +98,14 @@ class Terminal(models.Model):
     )
 
     is_active = models.BooleanField(default=True)
+
+    is_locked = models.BooleanField(
+        default=False,
+        help_text="When True, the terminal is locked. POS will self-wipe on next sync attempt or boot.",
+    )
+    locked_at = models.DateTimeField(null=True, blank=True)
+    locked_reason = models.CharField(max_length=200, blank=True)
+
     last_seen_at = models.DateTimeField(null=True, blank=True)
     created_at = models.DateTimeField(auto_now_add=True)
 
@@ -177,20 +185,11 @@ class Terminal(models.Model):
         # Same input → same hash → we can find the match in the DB.
         token_hash = hashlib.sha256(plaintext.encode()).hexdigest()
 
-        try:
-            # select_related fetches the restaurant AND company in one SQL
-            # query (via JOINs) — avoids the "N+1 query" performance trap.
-            #
-            # The filter checks ALL THREE levels are active:
-            #   - terminal.is_active                       (this device)
-            #   - terminal.restaurant.is_active            (this branch)
-            #   - terminal.restaurant.company.is_active    (this customer)
-            #
-            # If ANY level is disabled, the request is rejected.
-            # The __ (double underscore) traverses ForeignKey relationships.
+        try: 
             return cls.objects.select_related("restaurant__company").get(
                 token_hash=token_hash,
                 is_active=True,
+                is_locked=False,                                # ← NEW
                 restaurant__is_active=True,
                 restaurant__company__is_active=True,
             )
